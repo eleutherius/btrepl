@@ -1,0 +1,684 @@
+/*
+ * btrepl docs theme.
+ *
+ * The docs are drawn like a graphical railway timetable: nodes are tracks,
+ * snapshots are stops, and every send is a line between two tracks.
+ * Barlow comes from public signage; it is also the type of the author's site.
+ *
+ * Palette
+ *   ground   #f2f2f3 / #16202b   page
+ *   ink      #1d1f20 / #e3e7ec   text, tracks, snapshots
+ *   line     #416180 / #94bce3   links, sends
+ *   parent   #b7791f / #e0a84a   the snapshot both sides have; nothing else
+ */
+
+/* ---------- Fonts (SIL OFL, see fonts/OFL-*.txt) ---------- */
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/barlow-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/barlow-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/barlow-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/barlow-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/barlow-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Iosevka, subset to ASCII, Latin-1, arrows and box drawing. */
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/iosevka-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/iosevka-600.woff2") format("woff2");
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --md-text-font: "Barlow";
+  --md-code-font: "Iosevka";
+  --bt-display: "Barlow Condensed", "Barlow", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --bt-measure: 68ch;
+}
+
+[data-md-color-scheme="default"] {
+  --bt-ground: #f2f2f3;
+  --bt-surface: #e7e7ea;
+  --bt-ink: #1d1f20;
+  --bt-line: #416180;
+  --bt-parent: #b7791f;
+
+  --md-default-bg-color: var(--bt-ground);
+  --md-default-bg-color--light: #f2f2f3b3;
+  --md-default-bg-color--lighter: #f2f2f366;
+  --md-default-bg-color--lightest: #f2f2f31a;
+  --md-default-fg-color: var(--bt-ink);
+  --md-default-fg-color--light: #545457;
+  --md-default-fg-color--lighter: #1d1f2052;
+  --md-default-fg-color--lightest: #1d1f2021;
+
+  --md-primary-fg-color: var(--bt-ground);
+  --md-primary-fg-color--light: var(--bt-surface);
+  --md-primary-fg-color--dark: #dcdce0;
+  --md-primary-bg-color: var(--bt-ink);
+  --md-primary-bg-color--light: #1d1f20a3;
+  --md-accent-fg-color: #2c455d;
+  --md-accent-fg-color--transparent: #4161801a;
+  --md-accent-bg-color: var(--bt-ground);
+  --md-accent-bg-color--light: #f2f2f3b3;
+
+  --md-typeset-color: var(--bt-ink);
+  --md-typeset-a-color: var(--bt-line);
+  --md-typeset-mark-color: #b7791f40;
+  --md-typeset-table-color: #1d1f2021;
+  --md-typeset-table-color--light: #1d1f200a;
+
+  --md-code-bg-color: var(--bt-surface);
+  --md-code-bg-color--light: #e7e7eae6;
+  --md-code-bg-color--lighter: #e7e7ea8a;
+  --md-code-fg-color: #2b2b2d;
+  --md-code-hl-color: #416180;
+  --md-code-hl-color--light: #4161801a;
+  --md-code-hl-keyword-color: #416180;
+  --md-code-hl-string-color: #4f6b2f;
+  --md-code-hl-number-color: #2b2b2d;
+  --md-code-hl-constant-color: #2c455d;
+  --md-code-hl-function-color: #2c455d;
+  --md-code-hl-special-color: #6a4c8a;
+  --md-code-hl-name-color: #2b2b2d;
+  --md-code-hl-variable-color: #2c455d;
+  --md-code-hl-comment-color: #5d5d60;
+  --md-code-hl-generic-color: #545457;
+  --md-code-hl-operator-color: #545457;
+  --md-code-hl-punctuation-color: #545457;
+
+  --md-footer-bg-color: var(--bt-surface);
+  --md-footer-bg-color--dark: #dcdce0;
+  --md-footer-fg-color: var(--bt-ink);
+  --md-footer-fg-color--light: #545457;
+  --md-footer-fg-color--lighter: #5d5d60;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 210;
+  --bt-ground: #16202b;
+  --bt-surface: #1d2d3d;
+  --bt-ink: #e3e7ec;
+  --bt-line: #94bce3;
+  --bt-parent: #e0a84a;
+
+  --md-default-bg-color: var(--bt-ground);
+  --md-default-bg-color--light: #16202bb3;
+  --md-default-bg-color--lighter: #16202b66;
+  --md-default-bg-color--lightest: #16202b1a;
+  --md-default-fg-color: var(--bt-ink);
+  --md-default-fg-color--light: #a9b4c0;
+  --md-default-fg-color--lighter: #e3e7ec52;
+  --md-default-fg-color--lightest: #e3e7ec1f;
+
+  --md-primary-fg-color: var(--bt-ground);
+  --md-primary-fg-color--light: var(--bt-surface);
+  --md-primary-fg-color--dark: #101820;
+  --md-primary-bg-color: var(--bt-ink);
+  --md-primary-bg-color--light: #e3e7eca3;
+  --md-accent-fg-color: #b5d9fd;
+  --md-accent-fg-color--transparent: #94bce31f;
+  --md-accent-bg-color: var(--bt-ground);
+  --md-accent-bg-color--light: #16202bb3;
+
+  --md-typeset-color: var(--bt-ink);
+  --md-typeset-a-color: var(--bt-line);
+  --md-typeset-mark-color: #e0a84a40;
+  --md-typeset-table-color: #e3e7ec1f;
+  --md-typeset-table-color--light: #e3e7ec08;
+
+  --md-code-bg-color: var(--bt-surface);
+  --md-code-bg-color--light: #1d2d3de6;
+  --md-code-bg-color--lighter: #1d2d3d8a;
+  --md-code-fg-color: #d4dae1;
+  --md-code-hl-color: #94bce3;
+  --md-code-hl-color--light: #94bce31f;
+  --md-code-hl-keyword-color: #94bce3;
+  --md-code-hl-string-color: #a9c98a;
+  --md-code-hl-number-color: #d4dae1;
+  --md-code-hl-constant-color: #b5d9fd;
+  --md-code-hl-function-color: #b5d9fd;
+  --md-code-hl-special-color: #c9a9e6;
+  --md-code-hl-name-color: #d4dae1;
+  --md-code-hl-variable-color: #b5d9fd;
+  --md-code-hl-comment-color: #8d99a6;
+  --md-code-hl-generic-color: #a9b4c0;
+  --md-code-hl-operator-color: #a9b4c0;
+  --md-code-hl-punctuation-color: #a9b4c0;
+
+  --md-footer-bg-color: #111a23;
+  --md-footer-bg-color--dark: #0d141b;
+  --md-footer-fg-color: var(--bt-ink);
+  --md-footer-fg-color--light: #a9b4c0;
+  --md-footer-fg-color--lighter: #8d99a6;
+}
+
+/* ---------- Browser surfaces ---------- */
+
+::selection {
+  background-color: color-mix(in srgb, var(--bt-line) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bt-line);
+  outline-offset: 2px;
+}
+
+/* ---------- Masthead ---------- */
+
+.md-header,
+.md-header--shadow {
+  box-shadow: 0 1px 0 var(--md-default-fg-color--lightest);
+}
+
+.md-header__button.md-logo {
+  color: var(--bt-line);
+}
+
+.md-header__button.md-logo svg {
+  height: 1.3rem;
+}
+
+.md-header__title {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.005em;
+}
+
+.md-source {
+  font-size: 0.7rem;
+}
+
+.md-skip,
+.md-search-result__meta {
+  font-size: 0.7rem;
+}
+
+/* The repository card keeps the version; zero-star counters say nothing. */
+.md-source__fact--stars,
+.md-source__fact--forks {
+  display: none;
+}
+
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    background-color: var(--bt-surface);
+    border-radius: 2px;
+  }
+  .md-search__form:hover {
+    background-color: color-mix(in srgb, var(--bt-surface) 70%, var(--bt-ink) 8%);
+  }
+  .md-search__input::placeholder,
+  .md-search__icon {
+    color: var(--md-default-fg-color--light);
+  }
+}
+
+/* ---------- Navigation rail ---------- */
+
+.md-nav {
+  font-size: 0.75rem;
+}
+
+.md-nav--primary .md-nav__item--section > .md-nav__link {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  color: var(--md-default-fg-color);
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  color: var(--bt-line);
+  font-weight: 600;
+}
+
+.md-nav__title {
+  font-family: var(--bt-display);
+  font-weight: 600;
+}
+
+/* ---------- Reading column ---------- */
+
+.md-typeset {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  font-variant-numeric: proportional-nums;
+}
+
+.md-typeset p,
+.md-typeset ul,
+.md-typeset ol,
+.md-typeset dl,
+.md-typeset blockquote {
+  max-width: var(--bt-measure);
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+  text-wrap: balance;
+}
+
+.md-typeset h1 {
+  font-size: 2.35em;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.9em;
+}
+
+/* Section openers: a rule across the column, like the blocks of a timetable. */
+.md-typeset h2 {
+  font-size: 1.5em;
+  line-height: 1.15;
+  margin: 2.2em 0 0.7em;
+  padding-top: 0.55em;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset h3 {
+  font-size: 1.2em;
+  line-height: 1.25;
+  margin: 1.8em 0 0.5em;
+}
+
+.md-typeset h4 {
+  font-weight: 600;
+}
+
+.md-typeset strong {
+  font-weight: 600;
+}
+
+.md-typeset h2 code,
+.md-typeset h3 code {
+  font-family: var(--md-code-font-family);
+  font-weight: 600;
+  font-size: 0.85em;
+  background: none;
+  padding: 0;
+}
+
+.md-typeset .headerlink {
+  color: var(--md-default-fg-color--lighter);
+}
+
+/* Links stay visibly links without relying on colour. */
+.md-typeset a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.md-typeset a:hover {
+  text-decoration-color: currentColor;
+}
+
+.md-typeset a.headerlink,
+.md-typeset .md-button,
+.md-typeset a.md-content__button {
+  text-decoration: none;
+}
+
+/* ---------- Code ---------- */
+
+.md-typeset code,
+.md-typeset pre,
+.md-typeset kbd {
+  font-variant-ligatures: none;
+}
+
+.md-typeset code {
+  font-size: 0.9em;
+  border-radius: 2px;
+}
+
+.md-typeset pre > code {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.md-typeset .highlight .c1,
+.md-typeset .highlight .c,
+.md-typeset .highlight .cm {
+  font-style: normal;
+}
+
+/* ---------- Tables ---------- */
+
+.md-typeset table:not([class]) {
+  font-size: 0.78rem;
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 0;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset table:not([class]) th {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  background-color: var(--bt-surface);
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--md-typeset-table-color--light);
+  box-shadow: none;
+}
+
+/* ---------- Notes ---------- */
+
+.md-typeset .admonition,
+.md-typeset details {
+  font-size: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--bt-line) 45%, transparent);
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.md-typeset .admonition-title,
+.md-typeset summary {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.md-typeset .admonition.note,
+.md-typeset details.note {
+  border-color: color-mix(in srgb, var(--bt-line) 45%, transparent);
+}
+
+.md-typeset .note > .admonition-title,
+.md-typeset .note > summary {
+  background-color: color-mix(in srgb, var(--bt-line) 10%, transparent);
+}
+
+.md-typeset .note > .admonition-title::before,
+.md-typeset .note > summary::before {
+  background-color: var(--bt-line);
+}
+
+/* ---------- Footer ---------- */
+
+.md-footer__title,
+.md-footer__direction {
+  font-family: var(--bt-display);
+}
+
+.md-footer__title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.md-footer__direction {
+  font-size: 0.7rem;
+}
+
+.md-footer-meta,
+.md-copyright {
+  font-size: 0.7rem;
+}
+
+.md-copyright a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Home ---------- */
+
+.bt-hero h1 {
+  font-size: 2.9em;
+  max-width: 19ch;
+  margin-bottom: 0.45em;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .bt-hero h1 {
+    font-size: 2.3em;
+  }
+}
+
+.bt-hero > p:first-of-type {
+  font-size: 1.12em;
+  line-height: 1.55;
+  max-width: 60ch;
+}
+
+.bt-hero .highlight {
+  max-width: 40rem;
+}
+
+.bt-hero .bt-install-note {
+  font-size: 0.9em;
+  color: var(--md-default-fg-color--light);
+}
+
+[dir] .md-typeset .bt-routes ul {
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+[dir] .md-typeset .bt-routes ul li {
+  margin: 0 0 0.9em;
+}
+
+.bt-routes li > a:first-child {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 1.15em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* ---------- Replication charts ---------- */
+
+.md-typeset figure.bt-chart {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: 1.6em 0 2.2em;
+  text-align: left;
+}
+
+.bt-chart__scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-default-fg-color--lighter) transparent;
+}
+
+.bt-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 27rem;
+  height: auto;
+  overflow: visible;
+}
+
+.md-typeset .bt-chart figcaption {
+  max-width: var(--bt-measure);
+  margin: 0.9em 0 0;
+  font-style: normal;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+
+.bt-chart .grid {
+  stroke: var(--md-default-fg-color--lightest);
+  stroke-width: 1;
+}
+.bt-chart .track {
+  stroke: var(--bt-ink);
+  stroke-width: 2;
+  fill: none;
+}
+.bt-chart .track--off {
+  stroke-dasharray: 0.5 7;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.bt-chart .track--writable {
+  stroke-width: 6;
+}
+.bt-chart .track--lost {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.bt-chart .gap {
+  stroke: var(--bt-ground);
+  stroke-width: 9;
+}
+.bt-chart .send {
+  stroke: var(--bt-line);
+  stroke-width: 1.75;
+  fill: none;
+}
+.bt-chart .send--now {
+  stroke-width: 2.75;
+}
+.bt-chart .send--cut {
+  stroke-dasharray: 4 4;
+}
+.bt-chart .snap {
+  fill: var(--bt-ink);
+}
+.bt-chart .snap--arriving {
+  fill: var(--bt-ground);
+  stroke: var(--bt-ink);
+  stroke-width: 2;
+}
+.bt-chart .parent {
+  fill: none;
+  stroke: var(--bt-parent);
+  stroke-width: 2.25;
+}
+.bt-chart .promoted {
+  fill: none;
+  stroke: var(--bt-line);
+  stroke-width: 2.25;
+}
+.bt-chart .arrowhead {
+  fill: var(--bt-line);
+}
+.bt-chart text {
+  font-family: var(--md-text-font-family);
+  fill: var(--md-default-fg-color);
+}
+.bt-chart .station {
+  font-family: var(--bt-display);
+  font-weight: 600;
+  font-size: 17px;
+}
+.bt-chart .time {
+  font-size: 13px;
+  fill: var(--md-default-fg-color--light);
+  font-variant-numeric: tabular-nums;
+}
+.bt-chart .note {
+  font-size: 13.5px;
+}
+.bt-chart .note--quiet {
+  fill: var(--md-default-fg-color--light);
+}
+.bt-chart .cmd {
+  font-family: var(--md-code-font-family);
+  font-size: 13px;
+}
+
+/* Phones: fit the whole chart instead of scrolling it, with larger
+   labels and marks; the caption carries the notes that no longer fit. */
+@media screen and (max-width: 44.984375em) {
+  .bt-chart svg {
+    min-width: 0;
+  }
+  .bt-chart .station { font-size: 25px; }
+  .bt-chart .time,
+  .bt-chart .note,
+  .bt-chart .cmd { font-size: 19px; }
+  .bt-chart .note--wide { display: none; }
+  .bt-chart .track { stroke-width: 2.75; }
+  .bt-chart .track--writable { stroke-width: 8; }
+  .bt-chart .send { stroke-width: 2.5; }
+  .bt-chart .send--now { stroke-width: 3.75; }
+  .bt-chart .snap { r: 7.5px; }
+  .bt-chart .parent,
+  .bt-chart .promoted { r: 13px; stroke-width: 3; }
+}
+
+@media (prefers-contrast: more) {
+  .bt-chart .grid {
+    stroke: var(--md-default-fg-color--lighter);
+  }
+}
+
+@media print {
+  .md-typeset a {
+    text-decoration: none;
+  }
+}

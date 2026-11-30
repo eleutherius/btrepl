@@ -17,6 +17,7 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'overrides/**'
       - 'scripts/build-apt-repo.sh'
       - 'scripts/build-rpm-repo.sh'
       - '.github/workflows/pages.yml'

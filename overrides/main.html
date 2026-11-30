@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{#- Link previews for HN, chats and social sites. -#}
+{% block extrahead %}
+  {{ super() }}
+  {% if page.is_homepage %}
+    {% set og_title = config.site_name ~ ": btrfs replication to standby nodes" %}
+  {% else %}
+    {% set og_title = page.title ~ " - " ~ config.site_name %}
+  {% endif %}
+  {% set og_description = (page.meta and page.meta.description) or config.site_description %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ og_title }}">
+  <meta property="og:description" content="{{ og_description }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="btrepl: a master and two slave nodes drawn as a graphical timetable of incremental sends">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="{{ 'assets/fonts/barlow-latin-400-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/barlow-condensed-latin-600-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+{% endblock %}
