@@ -77,7 +77,7 @@ func (r *Replicator) RunCycle() error {
 	}
 
 	cursorPath := CursorPath(r.btrfs.SnapshotDirPath())
-	cur, cursorErr := loadCursors(cursorPath)
+	cur, cursorErr := LoadCursors(cursorPath)
 	if cursorErr != nil {
 		r.log.Error("read replication cursors, skipping local prune this cycle", "err", cursorErr)
 		cur = cursors{}
@@ -231,15 +231,11 @@ func (r *Replicator) pruneLocal(subvol string, local []btrfs.Snapshot, cur curso
 }
 
 func (r *Replicator) maxAnchorAge() time.Duration {
-	if r.cfg.MaxAnchorAge == "" {
-		return 0
-	}
-	d, err := time.ParseDuration(r.cfg.MaxAnchorAge)
-	if err != nil || d < 0 {
+	maxAge, ok := MaxAnchorAgeFrom(r.cfg.MaxAnchorAge)
+	if !ok {
 		r.log.Warn("invalid max_anchor_age, keeping anchors without limit", "max_anchor_age", r.cfg.MaxAnchorAge)
-		return 0
 	}
-	return d
+	return maxAge
 }
 
 // listRemoteSubvolumes lists every subvolume of the slave's filesystem.
