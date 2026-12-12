@@ -189,6 +189,14 @@ func TestPipeFromAbortsStalledSend(t *testing.T) {
 	if d := time.Since(start); d > 10*time.Second {
 		t.Fatalf("PipeFrom returned after %s", d)
 	}
+	// The connection is closed after a stall: later calls fail instead of
+	// hanging on the dead connection.
+	if !c.Dead() {
+		t.Fatal("the connection is not marked dead after a stalled send")
+	}
+	if _, err := c.Run("next"); err == nil {
+		t.Fatal("Run succeeded on the connection that stalled")
+	}
 }
 
 func TestKeepaliveClosesDeadConnection(t *testing.T) {

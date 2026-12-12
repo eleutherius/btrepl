@@ -128,10 +128,6 @@ def assert_others_replicated(log: str, slave_ips: list[str], failed_ip: str) -> 
 
 
 class TestConnectionLost:
-    @pytest.mark.xfail(strict=True, reason=(
-        "known bug: after send_idle_timeout aborts a stalled send, the replicator opens the "
-        "next subvolume's session on the same dead SSH connection, which hangs until the "
-        "keepalives give up (~2 min) and fails with 'unexpected packet in response to channel open'"))
     def test_packets_dropped_mid_send(self, master_cli, slave_ips, slow_receive, blocked):
         slave, ip = SLAVES[0], slave_ips[0]
         anchor = in_sync(master_cli)
