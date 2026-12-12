@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from conftest import MASTER, SLAVES, SSH_KEY, SUBVOLS, rem
+from conftest import ALL_NODES, BTRFS_MNT, MASTER, SLAVES, SNAP_DIR, SNAP_PREFIX, SSH_KEY, SUBVOLS, rem
 from helpers import CONFIG, run_cycle, sends, snaps
 
 
@@ -98,3 +98,50 @@ class TestOfflineSlaveAnchor:
             rem(slave, f"grep -qF '{pubkey}' /root/.ssh/authorized_keys || "
                        f"echo '{pubkey}' >> /root/.ssh/authorized_keys")
             rem(MASTER, f"sed -i 's/^keep_sender: .*/keep_sender: {keep}/' {CONFIG}")
+
+
+class TestDryRun:
+    """btrepl run --dry-run prints the plan and changes nothing on any node."""
+
+    @staticmethod
+    def _state() -> dict:
+        return {
+            (node, sv): [(s.name, s.uuid, s.received_uuid, s.read_only) for s in snaps(node, sv)]
+            for node in ALL_NODES for sv in SUBVOLS
+        }
+
+    def test_dry_run_changes_nothing(self, master_cli):
+        run_cycle(master_cli)
+        cursor_file = f"{BTRFS_MNT}/{SNAP_DIR}/.btrepl-cursors.json"
+        before = self._state()
+        cursors = rem(MASTER, f"cat {cursor_file}").stdout
+
+        r = master_cli("run", "--dry-run")
+        out = r.stdout + r.stderr
+        assert r.returncode == 0, out
+        for sv in SUBVOLS:
+            assert sv in out, f"{sv} missing from dry-run output:\n{out}"
+        assert "up to date" in out, out
+
+        assert self._state() == before, "dry run changed snapshots"
+        assert rem(MASTER, f"cat {cursor_file}").stdout == cursors, "dry run changed cursors"
+
+    def test_dry_run_prints_pending_send_without_sending(self, master_cli, slave_ips):
+        run_cycle(master_cli)
+        sv = SUBVOLS[0]
+        previous = snaps(MASTER, sv)[-1].name
+        rem(MASTER, "sleep 1")
+        ts = rem(MASTER, "date -u +%Y%m%dT%H%M%S").stdout.strip()
+        name = f"{SNAP_PREFIX}{sv.lstrip('@')}_{ts}"
+        snap = f"{BTRFS_MNT}/{SNAP_DIR}/{name}"
+        rem(MASTER, f"btrfs subvolume snapshot -r {BTRFS_MNT}/{sv} {snap}")
+        try:
+            before = self._state()
+            r = master_cli("run", "--dry-run")
+            out = r.stdout + r.stderr
+            assert r.returncode == 0, out
+            assert f"send {name}" in out, out
+            assert f"parent {previous}" in out, out
+            assert self._state() == before, "dry run changed snapshots"
+        finally:
+            rem(MASTER, f"btrfs subvolume delete {snap}")

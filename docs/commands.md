@@ -38,10 +38,12 @@ Remove a slave.
 ## `run`
 
 ```text
-btrepl run
+btrepl run [--dry-run]
 ```
 
 Run one replication cycle manually. Fails if another cycle is running on this host.
+
+With `--dry-run` it connects to the slaves and prints what the cycle would send (incremental from which parent, or full) and prune on each side, using the newest existing snapshot. It changes nothing: no snapshot, no send, no delete and no cursor update.
 
 ## `status`
 
