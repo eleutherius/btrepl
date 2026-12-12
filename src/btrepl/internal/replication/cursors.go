@@ -46,8 +46,8 @@ func CursorPath(snapshotDir string) string {
 	return filepath.Join(snapshotDir, cursorFile)
 }
 
-// loadCursors reads the cursor file; a missing file yields empty cursors.
-func loadCursors(path string) (cursors, error) {
+// LoadCursors reads the cursor file; a missing file yields empty cursors.
+func LoadCursors(path string) (cursors, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return cursors{}, nil

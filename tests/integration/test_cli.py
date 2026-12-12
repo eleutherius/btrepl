@@ -55,6 +55,15 @@ class TestStatusCLI:
         for ip in slave_ips:
             assert ip in out, f"slave {ip} not listed in status output"
 
+    def test_status_lists_anchor_and_age(self, master_cli, slave_ips):
+        """Each slave's anchors are listed with their snapshot name and age."""
+        master_cli("run")
+        out = master_cli("status").stdout
+        for ip in slave_ips:
+            assert f"slave {ip}" in out
+        anchor_lines = re.findall(r"^  @\S+\s+\S+\s+\d+[dhms] ago", out, re.M)
+        assert anchor_lines, f"no anchor lines in status output: {out}"
+
 
 # ── btrepl run ────────────────────────────────────────────────────────────────
 

@@ -6,6 +6,19 @@ import (
 	"github.com/eleutherius/btrepl/internal/btrfs"
 )
 
+// MaxAnchorAgeFrom parses max_anchor_age. ok is false for an invalid
+// value; an empty value means "no limit" and gives ok=true, d=0.
+func MaxAnchorAgeFrom(s string) (time.Duration, bool) {
+	if s == "" {
+		return 0, true
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d < 0 {
+		return 0, false
+	}
+	return d, true
+}
+
 // latestCommon returns the newest local snapshot that a complete remote
 // snapshot was received from, or nil. It matches by UUID, as btrfs receive
 // does when it resolves the parent of an incremental stream.

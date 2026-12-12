@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/spf13/cobra"
 	"google.golang.org/grpc"
@@ -331,6 +332,30 @@ func cmdStatus(log *slog.Logger) *cobra.Command {
 					latest = snaps[len(snaps)-1].Name
 				}
 				fmt.Printf("  %-20s  snapshots: %d  latest: %s\n", subvol, len(snaps), latest)
+			}
+
+			cur, err := replication.LoadCursors(replication.CursorPath(bm.SnapshotDirPath()))
+			if err != nil {
+				log.Warn("read replication cursors", "err", err)
+			} else if len(cfg.Slaves) > 0 {
+				infos, err := bm.ListSubvolumes()
+				if err != nil {
+					log.Warn("list local subvolumes for anchors", "err", err)
+				} else {
+					local := map[string][]btrfs.Snapshot{}
+					for _, subvol := range cfg.Subvolumes {
+						local[subvol] = bm.Snapshots(subvol, infos)
+					}
+					maxAge, _ := replication.MaxAnchorAgeFrom(cfg.MaxAnchorAge)
+					anchors := replication.AnchorStatus(cur, local, cfg.Subvolumes, cfg.Slaves, maxAge, time.Now())
+					for i := 0; i < len(anchors); {
+						slave := anchors[i].Slave
+						fmt.Printf("slave %s\n", slave)
+						for ; i < len(anchors) && anchors[i].Slave == slave; i++ {
+							fmt.Println(replication.FormatAnchor(anchors[i]))
+						}
+					}
+				}
 			}
 
 			if slaveIP != "" {

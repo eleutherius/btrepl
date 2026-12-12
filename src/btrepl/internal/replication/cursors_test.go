@@ -12,7 +12,7 @@ import (
 func TestCursorsRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), cursorFile)
 
-	cur, err := loadCursors(path)
+	cur, err := LoadCursors(path)
 	if err != nil || len(cur) != 0 {
 		t.Fatalf("missing file: got %v, %v", cur, err)
 	}
@@ -28,7 +28,7 @@ func TestCursorsRoundTrip(t *testing.T) {
 	if err := cur.save(path, []string{"10.0.0.2", "10.0.0.3"}); err != nil {
 		t.Fatal(err)
 	}
-	got, err := loadCursors(path)
+	got, err := LoadCursors(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestLoadCursorsCorrupt(t *testing.T) {
 	if err := os.WriteFile(path, []byte("{not json"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := loadCursors(path); err == nil {
+	if _, err := LoadCursors(path); err == nil {
 		t.Fatal("expected an error for a corrupt file")
 	}
 }

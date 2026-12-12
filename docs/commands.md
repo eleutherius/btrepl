@@ -49,7 +49,7 @@ Run one replication cycle manually. Fails if another cycle is running on this ho
 btrepl status [-s <IP>]
 ```
 
-Show timer state, snapshot counts, optionally remote latest snapshot.
+Show timer state, snapshot counts, optionally remote latest snapshot, and for every configured slave the anchor snapshot of each subvolume with its age (marked as older than max_anchor_age when it will be released).
 
 ## `standalone`
 
