@@ -70,7 +70,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 gh attestation verify btrepl_linux_amd64 --repo eleutherius/btrepl
 ```
 
-Attestations exist for releases from v0.2.0 on. They cover the binaries, the `.deb` and `.rpm` packages, `btrepl.service` and `install.sh`. The `install.sh` on the site is the file from the latest release, so you can check it the same way:
+Attestations exist for releases from v0.2.0 on. They cover the binaries, the `.deb` and `.rpm` packages and `btrepl.service`. `install.sh` is not a release file: the site serves it as of the latest release tag, and the workflow that builds the site attests it, so you can check it the same way:
 
 ```bash
 curl -LsSfO https://eleutherius.github.io/btrepl/install.sh

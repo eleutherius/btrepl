@@ -29,8 +29,8 @@ jobs:
       run: |
         mkdir -p dist
         cp build/bin/btrepl_linux_* build/*.deb build/*.rpm dist/
-        cp src/btrepl/deploy/btrepl.service install.sh dist/
-        cd dist && sha256sum btrepl_linux_* *.deb *.rpm btrepl.service install.sh > SHA256SUMS
+        cp src/btrepl/deploy/btrepl.service dist/
+        cd dist && sha256sum btrepl_linux_* *.deb *.rpm btrepl.service > SHA256SUMS
 
     - name: Attest build provenance
       uses: actions/attest-build-provenance@v4
@@ -40,7 +40,6 @@ jobs:
           dist/*.deb
           dist/*.rpm
           dist/btrepl.service
-          dist/install.sh
 
     - name: Publish GitHub release
       env:
@@ -50,7 +49,7 @@ jobs:
     # Events from GITHUB_TOKEN do not start other workflows, except
     # workflow_dispatch. Run on main: the github-pages environment only
     # accepts deployments from the default branch, not from tags.
-    - name: Publish install.sh and the APT repository to the site
+    - name: Publish install.sh and the APT and RPM repositories to the site
       env:
         GH_TOKEN: ${{ github.token }}
       run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- `install.sh` is no longer attached to releases. Use `https://eleutherius.github.io/btrepl/install.sh`, which serves it as of the latest release tag and carries a provenance attestation. Links to `releases/latest/download/install.sh` stop working with the next release.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
