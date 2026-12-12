@@ -144,6 +144,11 @@ func (r *Replicator) replicateSlave(slave string, local map[string][]btrfs.Snaps
 			r.log.Error("subvol replication failed", "subvol", subvol, "slave", slave, "err", err)
 			lastErr = err
 		}
+		if ssh.Dead() {
+			// The connection died (a stalled send closed it): the remaining
+			// subvolumes would only hang on it. The next cycle dials again.
+			break
+		}
 	}
 	return lastErr
 }

@@ -29,6 +29,7 @@ type Client struct {
 	idleTimeout time.Duration
 	stop        chan struct{}
 	stopOnce    sync.Once
+	dead        atomic.Bool
 	// NewHostKey is the SHA256 fingerprint of the host key that New recorded
 	// in the known_hosts file, or "" if the host was already known.
 	NewHostKey string
@@ -87,8 +88,21 @@ func New(addr string, cfg Config) (*Client, error) {
 	go keepalive(keepaliveInterval, keepaliveMisses, func() error {
 		_, _, err := sc.SendRequest("keepalive@openssh.com", true, nil)
 		return err
-	}, func() { sc.Close() }, c.stop)
+	}, func() { c.closeConn() }, c.stop)
 	return c, nil
+}
+
+// closeConn marks the connection dead and closes it, so that every pending and
+// later call fails at once instead of waiting for the keepalives to time out.
+func (c *Client) closeConn() {
+	c.dead.Store(true)
+	c.client.Close()
+}
+
+// Dead reports whether the connection was closed because it stopped working.
+// Callers should stop using a dead client and dial again in the next cycle.
+func (c *Client) Dead() bool {
+	return c.dead.Load()
 }
 
 // keepalive calls send every interval and onDead after misses intervals in a
@@ -242,6 +256,9 @@ func (c *Client) PipeFrom(localCmd *exec.Cmd, remoteCmd string) error {
 			_ = localCmd.Process.Kill()
 			_ = sess.Signal(ssh.SIGKILL)
 			sess.Close()
+			// The connection is unusable after a stall: close it so that
+			// later calls fail at once instead of hanging on it.
+			c.closeConn()
 		})
 		defer stop()
 	}
