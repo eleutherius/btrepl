@@ -2,6 +2,13 @@
 
 Automatic btrfs geo-replication with incremental send/receive over SSH.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/replication-dark.svg">
+    <img alt="btrepl sends snapshots from a master to three slaves, first in full and then only the changes. When the master is lost, btrepl standalone promotes a slave, which serves the same data." src="docs/assets/replication-light.svg" width="880">
+  </picture>
+</p>
+
 📖 **Documentation: <https://eleutherius.github.io/btrepl/>**
 
 ## What it does
