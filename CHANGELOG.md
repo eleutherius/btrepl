@@ -1,9 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
 
 ### Added
 
+- `btrepl --version`. Builds already set the version, but no command printed it.
 - The latest `install.sh` is served from the site: `curl -LsSf https://eleutherius.github.io/btrepl/install.sh | sh`. The release URL keeps working.
 - A signed APT repository at `https://eleutherius.github.io/btrepl/apt` with the `.deb` packages of all releases. See [Installation](https://eleutherius.github.io/btrepl/installation/#apt-repository-debian-ubuntu).
 - A signed RPM repository for dnf, yum and zypper at `https://eleutherius.github.io/btrepl/rpm`. See [Installation](https://eleutherius.github.io/btrepl/installation/#rpm-repository-fedora-rhel-opensuse).
@@ -11,6 +12,17 @@
 ### Changed
 
 - The `.deb` package depends on `btrfs-progs` and `openssh-client`; the `.rpm` on `openssh-clients`.
+
+### Development
+
+- Integration tests run on Incus (VMs, or privileged containers where there is no KVM) instead of OrbStack, locally, on a remote Incus server or in CI.
+- New tests compare the data on master and slaves entry by entry after full and incremental sends and after `standalone`, and inject failures mid-send: dropped packets, a slave restarted while it receives, a full disk, a switched-off slave.
+- `make test-distros` installs the packages on fresh Debian, Ubuntu, Fedora, Rocky and openSUSE; `make test-channels` tests `install.sh` and the APT and RPM repositories.
+- [ADR-0001](adr/0001-pull-mode.md) proposes a pull mode.
+
+### Known issues
+
+- When a slave stops responding mid-send, the send is aborted after `send_idle_timeout`, but the next subvolume of that slave waits for about two minutes on the dead SSH connection before it fails. The next cycle recovers.
 
 ## [0.2.1] - 2026-11-05
 
