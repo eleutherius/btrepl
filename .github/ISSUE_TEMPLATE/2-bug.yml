@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: btrepl version
+      description: "`btrepl --version`, or the package version"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distro, kernel and btrfs-progs
+      placeholder: "Debian 13, 6.12.10, btrfs-progs 6.14"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: config
+    attributes:
+      label: Config
+      description: /etc/btrepl/config.yaml with addresses and paths you'd rather not share replaced.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `btrepl run`, or `journalctl -u btrepl` around the failure.
+      render: text

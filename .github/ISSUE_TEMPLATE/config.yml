@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://eleutherius.github.io/btrepl/
+    about: Installation, configuration, failover and the gRPC API.

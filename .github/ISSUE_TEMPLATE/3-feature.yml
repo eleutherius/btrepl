@@ -1,0 +1,19 @@
+name: Feature request
+description: Something btrepl should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and where btrepl gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would solve it
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead today

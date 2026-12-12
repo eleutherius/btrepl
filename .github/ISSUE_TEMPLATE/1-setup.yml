@@ -1,0 +1,51 @@
+name: Share your setup
+description: Tell us how you use btrfs across machines, whether or not you run btrepl yet.
+title: "Setup: "
+labels: [setup]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What you run decides what btrepl does next. A few lines are enough; skip what you don't know.
+  - type: dropdown
+    id: status
+    attributes:
+      label: Where are you with btrepl?
+      options:
+        - Running it
+        - Tried it, stopped
+        - Considering it
+        - Not yet, just sharing my setup
+    validations:
+      required: true
+  - type: textarea
+    id: machines
+    attributes:
+      label: Machines
+      description: How many, which distros, where they are (same LAN, different sites, VPS, NAS).
+      placeholder: "Fedora 41 desktop + Debian 13 home server on the same LAN, plus a VPS"
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: What you want replicated
+      description: Subvolumes, rough size, how fast they change.
+      placeholder: "@home 300 GB, a few GB a day; @postgres 20 GB"
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Who should connect to whom?
+      options:
+        - The main machine pushes to the others (what btrepl does today)
+        - The backup machine pulls from the main one (planned pull mode)
+        - Don't mind
+  - type: textarea
+    id: today
+    attributes:
+      label: What you use today
+      description: btrbk, snapper, a cron script, nothing...
+  - type: textarea
+    id: missing
+    attributes:
+      label: What's missing or in the way
