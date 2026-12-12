@@ -189,10 +189,17 @@ def test_local_package(instance: Distro):
 def test_install_script(instance: Distro):
     m = instance.name
     ensure_curl(m, instance.family)
-    sh(m, f"curl -LsSf {SITE}/install.sh | sh")
+    out = sh(m, f"curl -LsSf {SITE}/install.sh | sh").stdout
     sh(m, "btrepl --help")
     if has_systemd(m):
         assert_service_running(m)
+    if instance.family in ("deb", "dnf", "zypper") and has_systemd(m):
+        # Installed from the repository, so it updates with the system.
+        assert "method: repo" in out, out
+        assert package_version(m, "deb" if instance.family == "deb" else "rpm") == latest_release()
+    else:
+        assert "method: archive" in out, out
+        assert sh(m, "test -x /usr/local/bin/btrepl", check=False).returncode == 0
 
 
 def apt_repo_setup(m: str) -> None:

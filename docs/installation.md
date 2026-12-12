@@ -20,12 +20,10 @@ or with `wget`:
 wget -qO- https://eleutherius.github.io/btrepl/install.sh | sh
 ```
 
-The script works on Debian/Ubuntu, Fedora/RHEL/Rocky/Alma, openSUSE/SLES, Arch and Alpine, on `amd64` and `arm64`. It:
+The script works on Debian/Ubuntu, Fedora/RHEL/Rocky/Alma, openSUSE/SLES, Arch and Alpine, on `amd64` and `arm64`. It installs `btrfs-progs` and an SSH client with the distro package manager, then installs btrepl in one of two ways:
 
-1. installs `btrfs-progs` and an SSH client with the distro package manager (`apt`, `dnf`/`yum`, `zypper`, `pacman` or `apk`);
-2. downloads the `btrepl` binary from the GitHub release and verifies it against `SHA256SUMS`;
-3. installs it to `/usr/local/bin/btrepl`;
-4. on systemd hosts, installs `btrepl.service` and enables and starts it (daemon mode).
+- **From the repository** on Debian/Ubuntu, Fedora/RHEL and openSUSE with systemd: it adds the [APT](#apt-repository-debian-ubuntu) or [RPM](#rpm-repository-fedora-rhel-opensuse) repository and installs the `btrepl` package, which installs `btrepl.service` and enables and starts it. From then on btrepl updates with the rest of the system (`apt upgrade`, `dnf upgrade`, `zypper update`). The repository's signing key is embedded in the script, so the script does not trust a key downloaded from the same site.
+- **From the release archive** everywhere else (Arch, Alpine, systems without systemd), or when you pin a version, choose another install directory or skip the service: it downloads `btrepl_linux_<arch>.tar.gz` from the GitHub release, verifies it, installs the binary to `/usr/local/bin/btrepl` and, on systemd hosts, installs `btrepl.service` and enables and starts it.
 
 It needs root. When run as a regular user it calls `sudo` (or `doas`).
 
@@ -33,11 +31,12 @@ Options are passed as environment variables:
 
 | Variable | Default | Description |
 |---|---|---|
-| `BTREPL_VERSION` | `latest` | Release tag to install, e.g. `v0.2.0` |
-| `BTREPL_INSTALL_DIR` | `/usr/local/bin` | Where to put the binary |
+| `BTREPL_METHOD` | `auto` | `repo` or `archive` to choose the way instead of the script |
+| `BTREPL_VERSION` | `latest` | Release tag to install, e.g. `v0.2.0`. Installs from the archive |
+| `BTREPL_INSTALL_DIR` | `/usr/local/bin` | Where to put the binary. Another directory installs from the archive |
 | `BTREPL_NO_DEPS` | unset | Set to `1` to skip installing `btrfs-progs` / SSH client |
-| `BTREPL_NO_SERVICE` | unset | Set to `1` to skip installing the systemd unit |
-| `BTREPL_INSECURE_SKIP_VERIFY` | unset | Set to `1` to install even if the download cannot be verified. A checksum mismatch always stops the install |
+| `BTREPL_NO_SERVICE` | unset | Set to `1` to skip installing the systemd unit. Installs from the archive |
+| `BTREPL_INSECURE_SKIP_VERIFY` | unset | Set to `1` to install an archive even if it cannot be verified. A checksum mismatch always stops the install |
 
 Example: pin a version and skip the service:
 
@@ -59,7 +58,9 @@ sh install.sh
 
 ### Verification
 
-The script checks the binary and the systemd unit against the release's `SHA256SUMS` and stops if either is missing, the checksum does not match, or neither `sha256sum` nor `shasum` is installed. When [`gh`](https://cli.github.com/) 2.49 or later is installed and logged in, it also checks the [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations): proof that the file was built by this repository's release workflow from a tagged commit.
+Packages from the repository are verified by the package manager against the repository signature, with the key embedded in the script.
+
+An archive is checked against the release's `SHA256SUMS`; the script stops if the file is missing from it, the checksum does not match, or neither `sha256sum` nor `shasum` is installed. When [`gh`](https://cli.github.com/) 2.49 or later is installed and logged in, it also checks the [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations): proof that the file was built by this repository's release workflow from a tagged commit. Releases up to v0.3.0 have no archives; for them the script downloads the binary and the unit as separate files.
 
 ## Verifying a download
 
@@ -67,10 +68,10 @@ Checksums detect a damaged download, but they come from the same release as the 
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
-gh attestation verify btrepl_linux_amd64 --repo eleutherius/btrepl
+gh attestation verify btrepl_linux_amd64.tar.gz --repo eleutherius/btrepl
 ```
 
-Attestations exist for releases from v0.2.0 on. They cover the binaries, the `.deb` and `.rpm` packages and `btrepl.service`. `install.sh` is not a release file: the site serves it as of the latest release tag, and the workflow that builds the site attests it, so you can check it the same way:
+Attestations exist for releases from v0.2.0 on. They cover the archives (the binaries and the unit up to v0.3.0) and the `.deb` and `.rpm` packages. `install.sh` is not a release file: the site serves it as of the latest release tag, and the workflow that builds the site attests it, so you can check it the same way:
 
 ```bash
 curl -LsSfO https://eleutherius.github.io/btrepl/install.sh
@@ -110,11 +111,20 @@ sudo zypper install btrepl
 
 On the first install the package manager asks you to accept the repository key: check that its fingerprint is `C4C4 E2F0 B030 7323 F3C1 974F 1018 9E6C 046B AC44`. The repository metadata is signed and lists the checksum of every package, so each package is verified through it (`repo_gpgcheck=1`). The packages themselves are not signed. `btrfs-progs` is not pulled in, because the package name differs between distros (on RHEL-based systems it comes from EPEL), so install it separately.
 
-## .deb / .rpm files
+## Release files
 
-Each [release](https://github.com/eleutherius/btrepl/releases) also contains `.deb` and `.rpm` files for `amd64` and `arm64`:
+Each [release](https://github.com/eleutherius/btrepl/releases) contains, for `amd64` and `arm64`:
+
+- `btrepl_linux_<arch>.tar.gz`: the binary, `btrepl.service`, the license and the README, for any distro;
+- `.deb` and `.rpm` packages, the same ones the repositories serve;
+- `SHA256SUMS` for all of them.
 
 ```bash
+# any distro
+tar -xzf btrepl_linux_amd64.tar.gz
+sudo install -m 755 btrepl /usr/local/bin/btrepl
+sudo install -m 644 btrepl.service /etc/systemd/system/btrepl.service
+
 # Debian / Ubuntu
 sudo apt install ./btrepl_<version>_amd64.deb
 

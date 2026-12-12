@@ -94,6 +94,18 @@ jobs:
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
           install -d -m 700 "$GNUPGHOME"
           printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          # install.sh trusts the repositories through the key embedded in it:
+          # refuse to sign them with any other key.
+          if grep -q '^REPO_KEY_FPR=' site/install.sh; then
+            have=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+            want=$(sed -n 's/^REPO_KEY_FPR="\([0-9A-F]*\)"$/\1/p' site/install.sh)
+            sed -n "/^REPO_KEY='/,/'\$/p" site/install.sh | sed "1s/^REPO_KEY='//; \$s/'\$//" > "$RUNNER_TEMP/embedded.asc"
+            embedded=$(gpg --batch --with-colons --show-keys "$RUNNER_TEMP/embedded.asc" | awk -F: '$1 == "fpr" { print $10; exit }')
+            if [ "$have" != "$want" ] || [ "$have" != "$embedded" ]; then
+              echo "::error::signing key $have, install.sh expects $want and embeds $embedded"
+              exit 1
+            fi
+          fi
           sh scripts/build-apt-repo.sh debs site/apt
           sh scripts/build-rpm-repo.sh rpms site/rpm https://eleutherius.github.io/btrepl/rpm
           rm -rf "$GNUPGHOME"

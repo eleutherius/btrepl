@@ -2,8 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Releases carry `btrepl_linux_<arch>.tar.gz` archives with the binary, `btrepl.service`, the license and the README.
+- A LICENSE file (MIT).
+
 ### Changed
 
+- `install.sh` installs the `btrepl` package from the APT or RPM repository on Debian/Ubuntu, Fedora/RHEL and openSUSE with systemd, so btrepl updates with the system. Elsewhere, or with `BTREPL_VERSION`, `BTREPL_INSTALL_DIR` or `BTREPL_NO_SERVICE`, it installs the release archive. `BTREPL_METHOD=repo|archive` chooses explicitly. The repository signing key is embedded in the script.
+- Releases no longer carry the bare binaries and `btrepl.service`; they are in the archives. `install.sh` still installs older releases that have no archives.
 - `install.sh` is no longer attached to releases. Use `https://eleutherius.github.io/btrepl/install.sh`, which serves it as of the latest release tag and carries a provenance attestation. Links to `releases/latest/download/install.sh` stop working with the next release.
 
 ## [0.3.0] - 2026-12-12

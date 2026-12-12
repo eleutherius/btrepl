@@ -22,24 +22,22 @@ jobs:
       with:
         go-version-file: src/btrepl/go.mod
 
-    - name: Build binaries, .deb and .rpm packages
+    - name: Build archives, .deb and .rpm packages
       run: make packages
 
     - name: Collect release assets
       run: |
         mkdir -p dist
-        cp build/bin/btrepl_linux_* build/*.deb build/*.rpm dist/
-        cp src/btrepl/deploy/btrepl.service dist/
-        cd dist && sha256sum btrepl_linux_* *.deb *.rpm btrepl.service > SHA256SUMS
+        cp build/*.tar.gz build/*.deb build/*.rpm dist/
+        cd dist && sha256sum *.tar.gz *.deb *.rpm > SHA256SUMS
 
     - name: Attest build provenance
       uses: actions/attest-build-provenance@v4
       with:
         subject-path: |
-          dist/btrepl_linux_*
+          dist/*.tar.gz
           dist/*.deb
           dist/*.rpm
-          dist/btrepl.service
 
     - name: Publish GitHub release
       env:

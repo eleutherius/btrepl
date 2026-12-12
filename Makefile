@@ -17,7 +17,7 @@ PROTO_SRC   := $(GO_ROOT)/api/btrepl.proto
 PROTO_GO    := $(GO_ROOT)/api/btrepl.pb.go $(GO_ROOT)/api/btrepl_grpc.pb.go
 PROTO_PY    := src/pybtrepl/btrepl/_pb/btrepl_pb2.py src/pybtrepl/btrepl/_pb/btrepl_pb2_grpc.py
 
-.PHONY: all proto proto-go proto-py build deb rpm packages clean \
+.PHONY: all proto proto-go proto-py build deb rpm archives packages clean \
         test-integration test-integration-clean test-distros test-channels \
         cluster-up cluster-down
 
@@ -86,7 +86,20 @@ $(BUILD_DIR)/$(BINARY)_$(VERSION)_%.rpm: $(BUILD_DIR)/bin/$(BINARY)_linux_% $(GO
 	$(NFPM) package --config $(BUILD_DIR)/pkg/nfpm_$*.yaml --packager rpm --target $@
 	@echo "built: $@"
 
-packages: deb rpm
+# btrepl_linux_<arch>.tar.gz: the binary, the systemd unit, LICENSE and README,
+# for install.sh on distros without our APT/RPM repositories and for manual
+# installs. The name has no version so that releases/latest/download finds it.
+archives: build $(foreach arch,$(ARCHS),$(BUILD_DIR)/$(BINARY)_linux_$(arch).tar.gz)
+
+$(BUILD_DIR)/$(BINARY)_linux_%.tar.gz: $(BUILD_DIR)/bin/$(BINARY)_linux_% $(GO_ROOT)/deploy/$(BINARY).service LICENSE README.md
+	$(eval STAGE := $(BUILD_DIR)/archive/$*)
+	@rm -rf $(STAGE) && mkdir -p $(STAGE)
+	@install -m755 $< $(STAGE)/$(BINARY)
+	@install -m644 $(GO_ROOT)/deploy/$(BINARY).service LICENSE README.md $(STAGE)/
+	tar -C $(STAGE) --owner=0 --group=0 --numeric-owner -czf $@ $(BINARY) $(BINARY).service LICENSE README.md
+	@echo "built: $@"
+
+packages: deb rpm archives
 
 clean:
 	rm -rf $(BUILD_DIR)

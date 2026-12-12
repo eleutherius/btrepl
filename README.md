@@ -64,7 +64,7 @@ The master needs key-based root SSH access to each slave, and `btrfs-progs` on b
 - [`tests/integration/`](tests/integration/) — pytest integration tests against an Incus cluster (VMs or containers)
 - [`docs/`](docs/) — MkDocs sources of the documentation site
 
-Build with `make build` (binaries), `make deb` / `make rpm` (packages), or `make packages` (both).
+Build with `make build` (binaries), `make deb` / `make rpm` / `make archives`, or `make packages` (all three).
 
 ## License
 

@@ -21,7 +21,9 @@ make build
 make deb
 # Build .rpm packages into build/ (nfpm via `go run`, config in src/btrepl/deploy/rpm/)
 make rpm
-# Both; this is what .github/workflows/release.yml runs on a v* tag
+# Release archives btrepl_linux_<arch>.tar.gz (binary, unit, LICENSE, README)
+make archives
+# .deb, .rpm and archives; this is what .github/workflows/release.yml runs on a v* tag
 make packages
 # Quick local compile/vet/unit tests
 go -C src/btrepl build ./...
