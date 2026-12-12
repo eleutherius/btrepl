@@ -359,7 +359,8 @@ func cmdStatus(log *slog.Logger) *cobra.Command {
 }
 
 func cmdRun(log *slog.Logger) *cobra.Command {
-	return &cobra.Command{
+	var dryRun bool
+	cmd := &cobra.Command{
 		Use:   "run",
 		Short: "Run one replication cycle (invoked by systemd timer)",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -368,9 +369,14 @@ func cmdRun(log *slog.Logger) *cobra.Command {
 				return err
 			}
 			r := replication.New(cfg, log)
+			if dryRun {
+				return r.DryRun(cmd.OutOrStdout())
+			}
 			return r.RunCycle()
 		},
 	}
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "print what a cycle would send and prune, without changing anything")
+	return cmd
 }
 
 func cmdServe(log *slog.Logger, bc *logbroadcast.Broadcaster) *cobra.Command {
